@@ -1,2 +1,1 @@
-# marina-script-misc
-A collection of miscellaneous userscripts and small browser enhancements.
+# marina-script-misc\nA collection of miscellaneous userscripts and small browser enhancements.\n\n## Scripts\n\n- `shopping/bg-middle-click-shopping.user.js` — Amazon / SHEINの商品画像・商品カードをホイールクリックで背景タブ表示。\n- `chat/enter-newline-ctrl-shift-send.user.js` — ChatGPT / Gemini / Museで Enter＝改行、Ctrl+Shift+Enter＝送信。\n
