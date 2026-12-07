@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse)
 // @namespace    https://chatgpt.com/userscripts/
-// @version      1.0.3
+// @version      1.0.4
 // @description  ChatGPT・Gemini・Muse・Zetaのチャット入力でEnterを改行、Ctrl+Alt+Enterを送信に統一します。
 // @match        https://chatgpt.com/*
 // @match        https://www.chatgpt.com/*
@@ -129,6 +129,8 @@
           ]
         : SITE === 'zeta'
           ? [
+              '[data-sentry-component="ChatComposer"] button[aria-label*="Send" i]',
+              '[data-sentry-component="ChatComposer"] button[aria-label*="送信"]',
               'button[aria-label*="Send" i]',
               'button[aria-label*="送信"]',
               'button[data-testid*="send" i]',
@@ -182,7 +184,12 @@
     }
 
     if (SITE === 'zeta') {
-      if (editor.closest?.('form,[class*="composer" i],[class*="chat" i],[class*="input" i],[data-testid*="composer" i]')) return true;
+      // Current Zeta Web uses an explicit ChatComposer component with
+      // textarea[name="message"]. Prefer these stable sentry attributes over
+      // generic Tailwind/class-name heuristics.
+      if (editor.matches?.('textarea[name="message"]') &&
+          editor.closest?.('[data-sentry-component="ChatComposer"]')) return true;
+      if (editor.closest?.('[data-sentry-component="ChatComposer"]')) return true;
       if (nearbySendButton(editor)) return true;
     }
 
@@ -274,6 +281,16 @@
   }
 
   function send(editor) {
+    if (SITE === 'zeta' &&
+        editor.matches?.('textarea[name="message"]') &&
+        editor.closest?.('[data-sentry-component="ChatComposer"]')) {
+      // Zeta already owns Enter-to-send on this textarea. Re-dispatch an
+      // unmodified synthetic Enter after our trusted Ctrl+Alt+Enter is stopped,
+      // so Zeta's own React handler performs the send.
+      nativeEnterFallback(editor);
+      return true;
+    }
+
     const button = nearbySendButton(editor);
     if (button) {
       button.click();
