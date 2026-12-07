@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse)
 // @namespace    https://chatgpt.com/userscripts/
-// @version      1.0.4
+// @version      1.0.5
 // @description  ChatGPT・Gemini・Muse・Zetaのチャット入力でEnterを改行、Ctrl+Alt+Enterを送信に統一します。
 // @match        https://chatgpt.com/*
 // @match        https://www.chatgpt.com/*
@@ -331,5 +331,22 @@
     insertNewline(editor);
   }
 
-  document.addEventListener('keydown', onKeyDown, true);
+  // Zeta registers high-level keyboard handlers. Listen on window capture so
+  // plain Enter is stopped before Zeta's own document/React handlers can send.
+  // Other supported sites also work correctly at this earlier phase.
+  window.addEventListener('keydown', onKeyDown, true);
+
+  if (SITE === 'zeta') {
+    window.addEventListener('keypress', event => {
+      if (!event.isTrusted || event.key !== 'Enter') return;
+      if (event.isComposing || event.keyCode === 229) return;
+      const editor = eventEditable(event);
+      if (!isLikelyComposer(editor)) return;
+      // All trusted Enter keypresses were already handled on keydown:
+      // plain Enter became a newline, Ctrl+Alt+Enter initiated send.
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+    }, true);
+  }
 })();
