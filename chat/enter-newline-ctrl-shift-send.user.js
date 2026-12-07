@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         チャット Enter改行・Ctrl+Shift+Enter送信 (ChatGPT / Gemini / Muse)
+// @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse)
 // @namespace    https://chatgpt.com/userscripts/
-// @version      1.0.0
-// @description  ChatGPT・Gemini・Museのチャット入力でEnterを改行、Ctrl+Shift+Enterを送信に統一します。
+// @version      1.0.1
+// @description  ChatGPT・Gemini・Museのチャット入力でEnterを改行、Ctrl+Alt+Enterを送信に統一します。
 // @match        https://chatgpt.com/*
 // @match        https://www.chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -278,7 +278,7 @@
     const editor = eventEditable(event);
     if (!isLikelyComposer(editor)) return;
 
-    const shouldSend = event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey;
+    const shouldSend = event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey;
 
     event.preventDefault();
     event.stopPropagation();
