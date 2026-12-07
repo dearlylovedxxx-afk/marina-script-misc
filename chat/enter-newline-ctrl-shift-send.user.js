@@ -1,14 +1,17 @@
 // ==UserScript==
-// @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse)
+// @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse / Zeta)
 // @namespace    https://chatgpt.com/userscripts/
-// @version      1.0.1
-// @description  ChatGPT・Gemini・Museのチャット入力でEnterを改行、Ctrl+Alt+Enterを送信に統一します。
+// @version      1.0.2
+// @description  ChatGPT・Gemini・Muse・Zetaのチャット入力でEnterを改行、Ctrl+Alt+Enterを送信に統一します。
 // @match        https://chatgpt.com/*
 // @match        https://www.chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @match        https://gemini.google.com/*
 // @match        https://muse.ai/*
 // @match        https://*.muse.ai/*
+// @match        https://zeta-ai.io/*
+// @match        https://www.zeta-ai.io/*
+// @match        https://*.zeta-ai.io/*
 // @updateURL    https://raw.githubusercontent.com/dearlylovedxxx-afk/marina-script-misc/main/chat/enter-newline-ctrl-shift-send.user.js
 // @downloadURL  https://raw.githubusercontent.com/dearlylovedxxx-afk/marina-script-misc/main/chat/enter-newline-ctrl-shift-send.user.js
 // @run-at       document-start
@@ -27,7 +30,9 @@
         ? 'gemini'
         : host === 'muse.ai' || host.endsWith('.muse.ai')
           ? 'muse'
-          : '';
+          : host === 'zeta-ai.io' || host.endsWith('.zeta-ai.io')
+            ? 'zeta'
+            : '';
 
   if (!SITE) return;
 
@@ -118,12 +123,20 @@
             'button.send-button',
             'button[class*="send-button"]'
           ]
-        : [
-            'button[aria-label*="Send" i]',
-            'button[aria-label*="送信"]',
-            'button[data-testid*="send" i]',
-            'button[type="submit"]'
-          ];
+        : SITE === 'zeta'
+          ? [
+              'button[aria-label*="Send" i]',
+              'button[aria-label*="送信"]',
+              'button[data-testid*="send" i]',
+              'button[class*="send" i]',
+              'button[type="submit"]'
+            ]
+          : [
+              'button[aria-label*="Send" i]',
+              'button[aria-label*="送信"]',
+              'button[data-testid*="send" i]',
+              'button[type="submit"]'
+            ];
 
     let node = editor;
     for (let depth = 0; node && depth < 9; depth += 1, node = node.parentElement) {
@@ -161,6 +174,11 @@
 
     if (SITE === 'muse') {
       if (editor.closest?.('form,[class*="composer" i],[class*="chat-input" i],[class*="chat_input" i],[data-testid*="composer" i]')) return true;
+      if (nearbySendButton(editor)) return true;
+    }
+
+    if (SITE === 'zeta') {
+      if (editor.closest?.('form,[class*="composer" i],[class*="chat" i],[class*="input" i],[data-testid*="composer" i]')) return true;
       if (nearbySendButton(editor)) return true;
     }
 
