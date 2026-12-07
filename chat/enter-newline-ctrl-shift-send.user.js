@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse / Zeta)
+// @name         チャット Enter改行・Ctrl+Alt+Enter送信 (ChatGPT / Gemini / Muse)
 // @namespace    https://chatgpt.com/userscripts/
-// @version      1.0.2
+// @version      1.0.3
 // @description  ChatGPT・Gemini・Muse・Zetaのチャット入力でEnterを改行、Ctrl+Alt+Enterを送信に統一します。
 // @match        https://chatgpt.com/*
 // @match        https://www.chatgpt.com/*
@@ -21,6 +21,10 @@
 
 (() => {
   'use strict';
+
+  // IMPORTANT: Keep @name and @namespace stable. Userscript managers use
+  // them as the script identity; changing either turns an update into a
+  // separate installation. Supported sites belong in @match/description.
 
   const host = location.hostname.toLowerCase();
   const SITE =
